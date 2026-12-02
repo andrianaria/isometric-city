@@ -100,8 +100,8 @@ async function main() {
   console.log('============================\n');
   
   if (!existsSync(ASSETS_DIR)) {
-    console.error(`Assets directory not found: ${ASSETS_DIR}`);
-    process.exit(1);
+    console.log('No optional sprite directory; the application will use basic canvas rendering.');
+    return;
   }
   
   console.log(`📁 Scanning: ${ASSETS_DIR}\n`);

@@ -4,6 +4,8 @@
 // Handles loading and caching of sprite images with optional background filtering
 // and WebP optimization for faster loading on slow connections.
 
+import { MEDIA_ENABLED } from '@/lib/mediaMode';
+
 // Background color to filter from sprite sheets
 const BACKGROUND_COLOR = { r: 255, g: 0, b: 0 };
 // Color distance threshold - pixels within this distance will be made transparent
@@ -92,7 +94,9 @@ function loadImageDirect(src: string): Promise<HTMLImageElement> {
  * @param src The image source path (PNG)
  * @returns Promise resolving to the loaded image
  */
-export async function loadImage(src: string): Promise<HTMLImageElement> {
+export async function loadImage(src: string): Promise<HTMLImageElement | undefined> {
+  if (!MEDIA_ENABLED) return undefined;
+
   // Return cached image if available
   if (imageCache.has(src)) {
     return imageCache.get(src)!;
@@ -207,7 +211,9 @@ export function filterBackgroundColor(img: HTMLImageElement, threshold: number =
  * @param applyFilter Whether to apply background color filtering (default: true for sprite sheets)
  * @returns Promise resolving to the loaded (and optionally filtered) image
  */
-export function loadSpriteImage(src: string, applyFilter: boolean = true): Promise<HTMLImageElement> {
+export function loadSpriteImage(src: string, applyFilter: boolean = true): Promise<HTMLImageElement | undefined> {
+  if (!MEDIA_ENABLED) return Promise.resolve(undefined);
+
   // Check if this is already cached (as filtered version)
   const cacheKey = applyFilter ? `${src}_filtered` : src;
   if (imageCache.has(cacheKey)) {
@@ -215,6 +221,8 @@ export function loadSpriteImage(src: string, applyFilter: boolean = true): Promi
   }
   
   return loadImage(src).then((img) => {
+    if (!img) return undefined;
+
     if (applyFilter) {
       return filterBackgroundColor(img).then((filteredImg: HTMLImageElement) => {
         imageCache.set(cacheKey, filteredImg);
@@ -231,6 +239,7 @@ export function loadSpriteImage(src: string, applyFilter: boolean = true): Promi
  * @param filtered Whether to check for the filtered version
  */
 export function isImageCached(src: string, filtered: boolean = false): boolean {
+  if (!MEDIA_ENABLED) return false;
   const cacheKey = filtered ? `${src}_filtered` : src;
   return imageCache.has(cacheKey);
 }
@@ -241,6 +250,7 @@ export function isImageCached(src: string, filtered: boolean = false): boolean {
  * @param filtered Whether to get the filtered version
  */
 export function getCachedImage(src: string, filtered: boolean = false): HTMLImageElement | undefined {
+  if (!MEDIA_ENABLED) return undefined;
   const cacheKey = filtered ? `${src}_filtered` : src;
   return imageCache.get(cacheKey);
 }

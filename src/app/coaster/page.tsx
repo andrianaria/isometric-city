@@ -1,5 +1,7 @@
 'use client';
 
+import { MEDIA_ENABLED } from '@/lib/mediaMode';
+
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { CoasterProvider } from '@/context/CoasterContext';
@@ -115,6 +117,7 @@ function CoasterSpriteGallery({ count: defaultCount = 16, cols: defaultCols = 4,
   
   // Load and filter sprite sheets (remove red background)
   useEffect(() => {
+    if (!MEDIA_ENABLED) return;
     const sheetsToLoad = new Set(randomSprites.map(s => s.sheetId));
     const loaded = new Map<string, HTMLCanvasElement>();
     let loadCount = 0;
@@ -214,6 +217,15 @@ function CoasterSpriteGallery({ count: defaultCount = 16, cols: defaultCols = 4,
     });
   }, [loadedSheets, randomSprites, cols, cellSize]);
   
+  if (!MEDIA_ENABLED) {
+    return (
+      <div className="border border-white/10 bg-white/5 p-6 text-white/70" role="status">
+        <p className="font-medium text-white">Basic rendering</p>
+        <p className="mt-2 text-sm">Park building uses basic shapes. Sprite artwork is not included in this package.</p>
+      </div>
+    );
+  }
+
   return (
     <canvas
       ref={canvasRef}

@@ -1,5 +1,7 @@
 'use client';
 
+import { MEDIA_ENABLED } from '@/lib/mediaMode';
+
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { GameProvider } from '@/context/GameContext';
@@ -173,6 +175,7 @@ function SpriteGallery({ count = 16, cols = 4, cellSize = 120 }: { count?: numbe
   
   // Load and filter sprite sheet
   useEffect(() => {
+    if (!MEDIA_ENABLED) return;
     const img = new Image();
     img.onload = () => {
       const filtered = filterBackgroundColor(img);
@@ -265,6 +268,15 @@ function SpriteGallery({ count = 16, cols = 4, cellSize = 120 }: { count?: numbe
     });
   }, [filteredSheet, spriteData, cols, cellSize]);
   
+  if (!MEDIA_ENABLED) {
+    return (
+      <div className="border border-white/10 bg-white/5 p-6 text-white/70" role="status">
+        <p className="font-medium text-white">Basic rendering</p>
+        <p className="mt-2 text-sm">City building uses the built-in renderer. Sprite artwork is not included in this package.</p>
+      </div>
+    );
+  }
+
   return (
     <canvas
       ref={canvasRef}

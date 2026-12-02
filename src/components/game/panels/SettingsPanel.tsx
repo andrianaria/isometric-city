@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
+import { MEDIA_ENABLED } from '@/lib/mediaMode';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { msg, useMessages } from 'gt-next';
 import { useGame, DayNightMode } from '@/context/GameContext';
@@ -236,6 +237,10 @@ export function SettingsPanel() {
             <div className="py-2">
               <Label>{m(UI_LABELS.spritePack)}</Label>
               <p className="text-muted-foreground text-xs mb-2">{m(UI_LABELS.spritePackDesc)}</p>
+              {!MEDIA_ENABLED && (
+                <p className="text-sm text-muted-foreground" role="status">Basic rendering — sprite artwork is not included in this package.</p>
+              )}
+              {MEDIA_ENABLED && (
               <div className="grid grid-cols-1 gap-2">
                 {availableSpritePacks.map((pack) => (
                   <button
@@ -267,6 +272,7 @@ export function SettingsPanel() {
                   </button>
                 ))}
               </div>
+              )}
             </div>
 
             <div className="py-2">
@@ -598,6 +604,8 @@ export function SettingsPanel() {
               variant="outline"
               className="w-full"
               onClick={() => setShowSpriteTest(true)}
+              disabled={!MEDIA_ENABLED}
+              title={!MEDIA_ENABLED ? 'Unavailable in Basic rendering' : undefined}
             >
               {m(UI_LABELS.openSpriteTestView)}
             </Button>
@@ -659,7 +667,7 @@ export function SettingsPanel() {
         </div>
       </DialogContent>
       
-      {showSpriteTest && (
+      {MEDIA_ENABLED && showSpriteTest && (
         <SpriteTestPanel onClose={() => {
           setShowSpriteTest(false);
           // Query param will be cleared by useEffect above

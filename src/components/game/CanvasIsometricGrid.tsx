@@ -61,6 +61,7 @@ import {
 } from '@/components/game/overlays';
 import { SERVICE_CONFIG, SERVICE_RANGE_INCREASE_PER_LEVEL } from '@/lib/simulation';
 import { drawPlaceholderBuilding } from '@/components/game/placeholders';
+import { MEDIA_ENABLED } from '@/lib/mediaMode';
 import { loadImage, loadSpriteImage, onImageLoaded, getCachedImage } from '@/components/game/imageLoader';
 import { TileInfoPanel } from '@/components/game/panels';
 import {
@@ -853,6 +854,7 @@ export function CanvasIsometricGrid({ overlayMode, selectedTile, setSelectedTile
   // Progressive image loading - load sprites in background, render immediately
   // Subscribe to image load notifications to trigger re-renders as assets become available
   useEffect(() => {
+    if (!MEDIA_ENABLED) return;
     const unsubscribe = onImageLoaded(() => {
       // Trigger re-render when any new image loads
       setImageLoadVersion(v => v + 1);
@@ -863,6 +865,8 @@ export function CanvasIsometricGrid({ overlayMode, selectedTile, setSelectedTile
   // Load sprite sheets on mount and when sprite pack changes
   // This now runs in background - rendering starts immediately with placeholders
   useEffect(() => {
+    if (!MEDIA_ENABLED) return;
+
     // Load images progressively - each will trigger a re-render when ready
     // Priority: main sprite sheet first, then water, then secondary sheets
     

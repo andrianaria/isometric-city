@@ -1,5 +1,34 @@
 # IsoCity & IsoCoaster
 
+## Source-only local edition
+
+This edition can run without the optional image files. Missing sprites are
+replaced by the existing geometric canvas renderer, including park buildings.
+Artwork galleries, sprite previews and image thumbnails are unavailable in this
+mode. Simulation, building placement, example worlds and browser-local saves
+remain available.
+
+Use Node.js 22 or newer and npm. Provision dependencies through your configured
+npm registry or package mirror before starting the application:
+
+```sh
+npm ci
+npm run check
+npm run build
+npm start
+```
+
+Open `http://localhost:3000`. `npm run dev` is also available for development.
+This edition uses system fonts and bundled translations, with remote translation
+requests disabled. Single-player operation does not require service credentials.
+Online co-op retains its separate Supabase configuration requirement.
+
+The source archive deliberately excludes installed dependencies, build output,
+media, local environment files and editor instructions. It does not include
+Node.js or npm packages. Original upstream credits and the MIT license remain
+included below.
+
+
 Open-source isometric city and theme park builder built with NextJS, TypeScript, and HTML5 Canvas.
 
 <table>
@@ -42,7 +71,7 @@ Made with [Cursor](https://cursor.com).
 
 ### Prerequisites
 
--   Node.js (v18 or higher)
+-   Node.js (v22 recommended; Next.js requires v20.9 or higher)
 -   npm
 
 ### Installation

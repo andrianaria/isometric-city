@@ -1,3 +1,9 @@
+/* System font stacks keep the source distribution independent of font downloads. */
+:root {
+  --font-display: Georgia, 'Times New Roman', serif;
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

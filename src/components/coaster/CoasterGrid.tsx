@@ -5,6 +5,8 @@ import { useCoaster } from '@/context/CoasterContext';
 import { Tile, Tool, TOOL_INFO } from '@/games/coaster/types';
 import { getCoasterCategory, CoasterCategory, CoasterType } from '@/games/coaster/types/tracks';
 import { getSpriteInfo, getSpriteRect, COASTER_SPRITE_PACK } from '@/games/coaster/lib/coasterRenderConfig';
+import { MEDIA_ENABLED } from '@/lib/mediaMode';
+import { drawPlaceholderBuilding } from '@/components/game/placeholders';
 
 // Helper to get building size for a tool (defaults to 1x1)
 function getToolBuildingSize(tool: Tool): { width: number; height: number } {
@@ -1402,6 +1404,21 @@ function drawSprite(
   gridX?: number,
   gridY?: number
 ) {
+  if (!MEDIA_ENABLED) {
+    const size = getToolBuildingSize(buildingType as Tool);
+    const footprintScale = (size.width + size.height) / 2;
+    const left = x - (size.height - 1) * TILE_WIDTH / 2;
+    drawPlaceholderBuilding(
+      ctx,
+      left,
+      y,
+      buildingType,
+      TILE_WIDTH * footprintScale,
+      TILE_HEIGHT * footprintScale
+    );
+    return true;
+  }
+
   const info = getSpriteInfo(buildingType);
   if (!info) return false;
   
@@ -2525,6 +2542,8 @@ export function CoasterGrid({
   
   // Load sprite sheets in parallel for faster loading
   useEffect(() => {
+    if (!MEDIA_ENABLED) return;
+
     const loadSheets = async () => {
       const loadPromises = COASTER_SPRITE_PACK.sheets.map(sheet => 
         new Promise<{ id: string; canvas: HTMLCanvasElement } | null>((resolve) => {
@@ -2557,6 +2576,8 @@ export function CoasterGrid({
   
   // Load water texture
   useEffect(() => {
+    if (!MEDIA_ENABLED) return;
+
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => setWaterImage(img);

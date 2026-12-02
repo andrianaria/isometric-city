@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { MEDIA_ENABLED } from '@/lib/mediaMode';
 
 interface OGData {
   title: string;
@@ -102,6 +103,7 @@ export default function ThumbnailPreview() {
   const pathParam = searchParams.get('path') || '/';
 
   useEffect(() => {
+    if (!MEDIA_ENABLED) return;
     const abortController = new AbortController();
     const baseUrl = window.location.origin;
     const fullUrl = `${baseUrl}${pathParam}`;
@@ -148,6 +150,15 @@ export default function ThumbnailPreview() {
       abortController.abort();
     };
   }, [pathParam]);
+
+  if (!MEDIA_ENABLED) {
+    return (
+      <main className="min-h-screen bg-gray-950 text-white p-8">
+        <h1 className="text-3xl font-bold mb-4">OG Image Preview</h1>
+        <p className="text-gray-300" role="status">Unavailable in Basic rendering. Thumbnail previews require image assets that are not included in this package.</p>
+      </main>
+    );
+  }
 
   const quickLinks = [
     { label: 'Homepage', path: '/' },
