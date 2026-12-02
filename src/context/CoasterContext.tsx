@@ -402,7 +402,7 @@ interface CoasterContextValue {
   setSpeedCallback: (callback: ((speed: 0 | 1 | 2 | 3) => void) | null) => void;
   
   // Save/Load
-  saveGame: () => void;
+  saveGame: () => Promise<boolean>;
   loadGame: () => boolean;
   newGame: (name?: string) => void;
   hasSavedGame: boolean;
@@ -3453,17 +3453,18 @@ export function CoasterProvider({
     }));
   }, []);
   
-  const saveGame = useCallback(() => {
+  const saveGame = useCallback(async (): Promise<boolean> => {
     // Use async worker-based save to avoid blocking main thread
-    persistCoasterSaveAsync(latestStateRef.current)
-      .then((ok) => {
-        if (ok) {
-          setHasSavedGame(true);
-        }
-      })
-      .catch((e) => {
-        console.error('Failed to save game:', e);
-      });
+    try {
+      const ok = await persistCoasterSaveAsync(latestStateRef.current);
+      if (ok) {
+        setHasSavedGame(true);
+      }
+      return ok;
+    } catch (e) {
+      console.error('Failed to save game:', e);
+      return false;
+    }
   }, [persistCoasterSaveAsync]);
   
   const loadGame = useCallback((): boolean => {

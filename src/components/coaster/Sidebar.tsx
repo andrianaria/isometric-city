@@ -595,8 +595,9 @@ export function Sidebar({ onExit }: SidebarProps) {
   const multiplayer = useMultiplayerOptional();
   const hasShownShareModalRef = useRef(false);
   
-  const handleSaveAndExit = useCallback(() => {
-    saveGame();
+  const handleSaveAndExit = useCallback(async () => {
+    const saved = await saveGame();
+    if (!saved) return;
     setShowExitDialog(false);
     onExit?.();
   }, [saveGame, onExit]);
